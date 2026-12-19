@@ -20,7 +20,7 @@ const json = (data, status = 200) =>
 const ok = (data) => json({ success: true, data });
 const fail = (message, code) => json({ success: false, message, code });
 
-const DEFAULT_EXAMPLE = 'cq-family-3d';
+const DEFAULT_EXAMPLE = 'cq-classic-4d';
 const CITIES = Array.from(new Set(scenarioList.map((s) => s.city)));
 
 /** 按输入的句子挑一个最接近的内置示例；没有对应城市时返回 null */

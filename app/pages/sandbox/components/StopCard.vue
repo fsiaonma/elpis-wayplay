@@ -18,7 +18,7 @@
   >
     <div class="wp-stop-top">
       <span class="wp-stop-time">{{ formatMin(stop.startMin) }}</span>
-      <span class="wp-stop-cat">{{ catMeta.label }}</span>
+      <span class="wp-stop-cat">{{ stop.depart ? '出发' : catMeta.label }}</span>
       <span v-if="stop.poi.indoor" class="wp-badge wp-badge-indoor">室内</span>
       <span v-if="stop.poi.slopeLevel === 3" class="wp-badge wp-badge-steep">陡坡</span>
       <span v-if="stop.status === 'replaced'" class="wp-badge wp-badge-swap">已替换</span>
@@ -39,7 +39,7 @@
       {{ stop.note }}
     </div>
 
-    <div class="wp-stop-foot">
+    <div v-if="!stop.depart" class="wp-stop-foot">
       <div class="wp-stop-dur">
         <button class="wp-dur-btn" title="减少 15 分钟" @click.stop="adjustDur(-15)">−</button>
         <span>{{ stop.durationMin }}m</span>
@@ -59,6 +59,7 @@
 
     <!-- Right-edge drag handle to stretch duration -->
     <div
+      v-if="!stop.depart"
       class="wp-resize-handle"
       title="左右拖动调整停留时长"
       @mousedown.stop="startResize"

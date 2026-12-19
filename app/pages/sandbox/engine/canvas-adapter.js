@@ -265,7 +265,7 @@ export class CanvasMapAdapter {
     const scale = Math.min(scaleX, scaleY);
     const zoom = Math.log2(scale / 180) + 6.5;
     // Offset slightly downward so markers sit visually above the bottom dock
-    this.flyTo([cLng, cLat - spanLat * 0.09], Math.max(10.8, Math.min(14.2, zoom)));
+    this.flyTo([cLng, cLat - spanLat * 0.09], Math.max(10.2, Math.min(14.2, zoom)));
   }
 
   setMarkers(markers) {

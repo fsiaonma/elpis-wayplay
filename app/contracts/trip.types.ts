@@ -93,6 +93,8 @@ export interface TripStop {
   earliestMin?: number;
   /** 用户点名要去的地点：下雨重排、收紧预算时不会被替换或移除 */
   pinned?: boolean;
+  /** 当天从住处出发的起点（排在当天第一个）：不停留、不计费，只为让路线从酒店接上 */
+  depart?: boolean;
 }
 
 export interface DayMetrics {

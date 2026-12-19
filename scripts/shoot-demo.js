@@ -126,7 +126,7 @@ async function connect(debugPort) {
         if (i === 239) throw new Error(`示例 ${query} 一分钟内没有回放完`);
       }
       await sleep(5000);
-      // 再等底图瓦片下完：已完成的瓦片数连续 4 秒不再增加就算好了（无界面模式下瓦片下得慢）
+      // 再等底图瓦片下完：已完成的瓦片数连续 7 秒不再增加就算好了（无界面模式下瓦片下得慢）
       const tileCount = () =>
         page.evaluate("performance.getEntriesByType('resource').filter((e) => e.name.includes('tile')).length");
       let last = -1;
@@ -136,7 +136,7 @@ async function connect(debugPort) {
         if (count !== last) {
           last = count;
           stableSince = Date.now();
-        } else if (Date.now() - stableSince >= 4000) {
+        } else if (Date.now() - stableSince >= 7000) {
           break;
         }
         await sleep(500);
@@ -157,11 +157,11 @@ async function connect(debugPort) {
     };
 
     // 1. 规划结果：重庆三天
-    await open('?example=cq-family-3d');
+    await open('?example=cq-classic-4d');
     await shoot('plan');
 
     // 2. 下雨重排：杭州一天，打开「更多」，选第 1 天，在「如果下雨」一行点「试试看」
-    await open('?example=hz-couple-drive');
+    await open('?example=hz-drive-3d');
     if (!(await clickText('更多'))) throw new Error('没找到「更多」按钮');
     await sleep(400);
     await page.evaluate(
@@ -173,7 +173,7 @@ async function connect(debugPort) {
     await shoot('rain');
 
     // 3. 把预算花够：广州三天
-    await open('?example=gz-spend-3d');
+    await open('?example=gz-spend-4d');
     await shoot('spend');
 
     page.close();

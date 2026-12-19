@@ -81,4 +81,25 @@ const tightRes = engine.tightenBudget(tightPlan, pois);
 assert.ok(tightRes.savedCost > 0, 'tightenBudget saved cost');
 assert.ok(tightRes.actions.length > 0, 'tightenBudget recorded actions');
 
+// 4. 多日行程的衔接：第 2 天从酒店出发（不停留、不计费），住宿费算在当晚回酒店的那个点上
+const hotelPoi = { ...byId('cq-jfb'), id: 'test-hotel', name: '测试酒店', category: 'hotel', avgCost: 300, indoor: true };
+const stay = (id, extra = {}) => ({ stopId: id, poi: hotelPoi, startMin: 540, durationMin: 30, totalCost: 0, status: 'normal', ...extra });
+const linked = engine.recalcPlan({
+  ...plan,
+  days: [
+    { ...plan.days[0], stops: [...plan.days[0].stops, stay('h1')] },
+    { ...plan.days[1], stops: [stay('h2', { depart: true, durationMin: 0 }), ...plan.days[1].stops, stay('h3')] },
+    { ...plan.days[1], dayIndex: 3, stops: [stay('h4', { depart: true, durationMin: 0 }), ...plan.days[1].stops.map((x) => ({ ...x, stopId: `${x.stopId}b` }))] },
+  ],
+});
+const [d1, d2, d3] = linked.days;
+const rooms = Math.ceil((c.travelers.adults + c.travelers.seniors) / 2);
+assert.strictEqual(d2.stops[0].durationMin, 0, 'depart stop does not take time');
+assert.strictEqual(d2.stops[0].totalCost, 0, 'depart stop is free');
+assert.strictEqual(d2.stops[1].startMin, d2.stops[0].startMin + d2.legs[0].durationMin, 'day 2 starts by leaving the hotel');
+assert.strictEqual(d1.stops[d1.stops.length - 1].totalCost, 300 * rooms, 'night 1 charged on the evening hotel stop');
+assert.strictEqual(d2.stops[d2.stops.length - 1].totalCost, 300 * rooms, 'night 2 charged on the evening hotel stop');
+assert.strictEqual(d3.stops[0].totalCost, 0, 'last day: no night charged');
+assert.strictEqual(d1.stops[d1.stops.length - 1].poi.id, d2.stops[0].poi.id, 'day 2 starts where day 1 ended');
+
 console.log(`ALL ENGINE TESTS PASSED (rain replan: ${elapsed}ms, saved: ¥${tightRes.savedCost})`);

@@ -157,10 +157,49 @@ export class TripOrchestratorService {
     });
     const selection = await this.selectStops(constraints, candidates, mustPois, warnings);
 
+    // ---------- 3.5 住宿（多日行程）：先定下来——每天从酒店出发、晚上回酒店，路线才连得上；餐费也才知道还剩多少 ----------
+    const lodging = this.lodgingTarget(constraints);
+    let hotel: PoiItem | undefined;
+    let lodgingCost = 0;
+    if (lodging && lodging.nightly > 0) {
+      emitStatus({ role: 'router', state: 'acting', message: '正在找住的地方…' });
+      hotel = await this.pickHotel(
+        selection.flatMap((d) => d.stops.map((s) => s.poi)),
+        lodging.nightly,
+      );
+      if (hotel) {
+        lodgingCost = hotel.avgCost * lodging.rooms * lodging.nights;
+        this.orderAroundHotel(selection, hotel);
+      }
+    }
+
     for (let di = 0; di < plan.days.length; di++) {
       const sel = selection[di];
       if (!sel || sel.stops.length === 0) continue;
       if (sel.theme) plan.days[di].theme = sel.theme;
+      // 第 2 天起从酒店出发：和前一天晚上回到的地方接上
+      if (hotel && di > 0) {
+        const depart: TripStop = {
+          stopId: uid('stop'),
+          poi: hotel,
+          startMin: 540,
+          durationMin: 0,
+          totalCost: 0,
+          status: 'normal',
+          addedBy: 'router',
+          depart: true,
+          note: '从酒店出发',
+        };
+        plan.days[di].stops.push(depart);
+        plan.days[di] = this.engine.recalcDay(plan.days[di], constraints);
+        emitAction({
+          role: 'router',
+          action: 'add_stop',
+          dayIndex: di + 1,
+          message: `第 ${di + 1} 天：从「${hotel.name}」出发`,
+          payload: { stop: plan.days[di].stops.find((s) => s.stopId === depart.stopId) || depart },
+        });
+      }
       for (const item of sel.stops) {
         const stop: TripStop = {
           stopId: uid('stop'),
@@ -214,16 +253,6 @@ export class TripOrchestratorService {
     emitStatus({ role: 'router', state: 'done', message: '地点和顺序已排好' });
     attachWarnings();
     emit('plan_sync', { plan });
-
-    // ---------- 3.5 住宿（多日行程）：先定下来，餐费才知道还剩多少可用 ----------
-    const lodging = this.lodgingTarget(constraints);
-    let hotel: PoiItem | undefined;
-    let lodgingCost = 0;
-    if (lodging && lodging.nightly > 0) {
-      emitStatus({ role: 'router', state: 'acting', message: '正在找住的地方…' });
-      hotel = await this.pickHotel(plan, lodging.nightly);
-      if (hotel) lodgingCost = hotel.avgCost * lodging.rooms * lodging.nights;
-    }
 
     // ---------- 4. 配餐 ----------
     const foodPool: PoiItem[] = [];
@@ -634,8 +663,7 @@ export class TripOrchestratorService {
   }
 
   /** 在所有游玩点的中心附近选一家价位最接近目标的酒店（全程住同一家） */
-  private async pickHotel(plan: TripPlan, nightly: number): Promise<PoiItem | undefined> {
-    const spots = plan.days.flatMap((d) => d.stops.map((s) => s.poi));
+  private async pickHotel(spots: PoiItem[], nightly: number): Promise<PoiItem | undefined> {
     if (spots.length === 0) return undefined;
     const [lng, lat] = this.centerOf(spots);
     const pools = await Promise.all([
@@ -649,6 +677,44 @@ export class TripOrchestratorService {
     const score = (p: PoiItem) =>
       p.rating - (Math.abs(p.avgCost - nightly) / nightly) * 4 - (haversineM(lng, lat, p.lng, p.lat) / 1000) * 0.12;
     return (affordable.length > 0 ? affordable : pool).sort((a, b) => score(b) - score(a))[0];
+  }
+
+  /**
+   * 住处定下来后，把每天的游玩顺序按「从哪出发、回到哪」重新理顺，让相邻两天接得上：
+   * 第 1 天最后回酒店，中间几天从酒店出发再回酒店，最后一天从酒店出发。
+   * 每天最多五六个点，直接枚举所有顺序取总路程最短的。晚间项目仍固定排在最后。
+   */
+  private orderAroundHotel(selection: DaySelection[], hotel: PoiItem): void {
+    const km = (a: { lng: number; lat: number }, b: { lng: number; lat: number }) =>
+      haversineM(a.lng, a.lat, b.lng, b.lat);
+    selection.forEach((sel, di) => {
+      const daytime = sel.stops.filter((x) => !x.evening);
+      const evening = sel.stops.filter((x) => x.evening);
+      if (daytime.length < 2 || daytime.length > 7) return;
+      const startAtHotel = di > 0;
+      // 晚上有项目时，白天的最后一站后面接的是晚间项目，不是酒店
+      const endPoint = evening.length > 0 ? evening[0].poi : di < selection.length - 1 ? hotel : null;
+
+      let best: typeof daytime = daytime;
+      let bestLen = Infinity;
+      const walk = (path: typeof daytime, rest: typeof daytime, len: number) => {
+        if (len >= bestLen) return;
+        if (rest.length === 0) {
+          const total = len + (endPoint ? km(path[path.length - 1].poi, endPoint) : 0);
+          if (total < bestLen) {
+            bestLen = total;
+            best = path;
+          }
+          return;
+        }
+        rest.forEach((next, i) => {
+          const from = path.length > 0 ? path[path.length - 1].poi : startAtHotel ? hotel : null;
+          walk([...path, next], [...rest.slice(0, i), ...rest.slice(i + 1)], len + (from ? km(from, next.poi) : 0));
+        });
+      };
+      walk([], daytime, 0);
+      sel.stops = [...best, ...evening];
+    });
   }
 
   private maxStopsPerDay(c: TripConstraints): number {
@@ -672,7 +738,7 @@ export class TripOrchestratorService {
     const spreadKm = this.maxSpreadKm(c);
     const mustIds = new Set(mustPois.map((p) => p.id));
     const ticketBudget = this.ticketBudget(c);
-    const minPerDay = c.halfDay ? 1 : Math.min(maxPerDay, c.pace === 'relaxed' ? 2 : 3);
+    const minPerDay = c.halfDay ? 1 : Math.min(maxPerDay, c.pace === 'relaxed' ? 2 : c.pace === 'packed' ? 4 : 3);
 
     let raw: Record<string, unknown> | null = null;
     if (c.parsedBy === 'llm' && this.getLlmConfig()) {
@@ -934,13 +1000,20 @@ export class TripOrchestratorService {
         const isEvening = (s: TripStop) => s.poi.category !== 'food' && (s.earliestMin ?? 0) >= EVENING_EARLIEST_MIN;
         const firstEvening = day.stops.findIndex(isEvening);
         const dayEnd = firstEvening >= 0 ? firstEvening - 1 : day.stops.length - 1;
+        // 排在哪个点之后：挑「离饭点最近」的位置——太早要干等，太晚就饿过头（比如上一个点要逛到下午四点）
+        const ideal = earliest + 45;
         let after = Math.max(0, dayEnd);
-        for (let i = 0; i <= dayEnd; i++) {
+        let bestCost = Infinity;
+        const lastFood = day.stops.map((s) => s.poi.category).lastIndexOf('food');
+        for (let i = Math.max(0, lastFood + 1); i <= dayEnd; i++) {
           const s = day.stops[i];
           if (s.poi.category === 'food') continue;
-          if (s.startMin + s.durationMin >= earliest) {
+          if (s.depart && i === 0 && dayEnd > 0) continue; // 刚从酒店出发，不在这里吃
+          const end = s.startMin + s.durationMin;
+          const cost = end < earliest ? earliest - end : Math.max(0, end - ideal) * 1.5;
+          if (cost < bestCost) {
+            bestCost = cost;
             after = i;
-            break;
           }
         }
         // 当天只有晚间项目时，饭排在它前面

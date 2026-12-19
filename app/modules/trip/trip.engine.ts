@@ -370,12 +370,15 @@ export class TripEngineService {
         if (openMin > cursorMin && openMin - cursorMin <= 180) cursorMin = openMin;
       }
       stop.startMin = cursorMin;
-      stop.durationMin = clamp(Math.round(stop.durationMin || stop.poi.durationMin || 60), 20, 300);
-      // Only charge hotel for the first hotel stop of the day (represents that night's stay, except last day checkout)
-      const isOvernight =
-        stop.poi.category === 'hotel' &&
-        next.dayIndex < constraints.days &&
-        i === activeStops.findIndex((s) => s.poi.category === 'hotel');
+      // 「从酒店出发」只在排在当天第一个时才算出发点：不停留；被拖到别处就当普通停留
+      const isDepart = stop.depart === true && i === 0;
+      stop.durationMin = isDepart ? 0 : clamp(Math.round(stop.durationMin || stop.poi.durationMin || 60), 20, 300);
+      // 住宿费只算在当天最后一个酒店点上（代表当晚入住；最后一天不住）。早上的出发点不计费
+      let lastHotelIdx = -1;
+      activeStops.forEach((s, idx) => {
+        if (s.poi.category === 'hotel' && !(s.depart === true && idx === 0)) lastHotelIdx = idx;
+      });
+      const isOvernight = stop.poi.category === 'hotel' && next.dayIndex < constraints.days && i === lastHotelIdx;
       stop.totalCost = this.calcStopCost(stop.poi, constraints.travelers, isOvernight);
       cursorMin += stop.durationMin;
     }
