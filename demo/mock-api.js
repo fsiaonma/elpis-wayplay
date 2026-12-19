@@ -180,6 +180,8 @@ function handleConfig() {
   const auto = wanted === 'none' ? null : scenarioList.find((s) => s.id === wanted) || scenarioList.find((s) => s.id === DEFAULT_EXAMPLE);
   return ok({
     autoPrompt: auto ? auto.prompt : '',
+    // 点左上角的项目名回到官网首页（docs/index.html，在 demo/ 的上一级）
+    homeUrl: '../',
     mapMode: amapJsKey ? 'amap' : 'fallback',
     amapJsKey,
     amapSecurityJsCode: __DEMO_AMAP_SECURITY_JS_CODE__,

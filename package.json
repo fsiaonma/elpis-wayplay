@@ -1,7 +1,7 @@
 {
   "name": "elpis-wayplay",
   "version": "0.1.0",
-  "description": "途演（Wayplay）— 基于 Elpis 的活体旅行沙盘",
+  "description": "Wayplay (途演): a trip planner that turns one sentence into a day-by-day itinerary on a map. Built on Elpis.",
   "private": true,
   "scripts": {
     "build:modules": "tsc -p tsconfig.json",

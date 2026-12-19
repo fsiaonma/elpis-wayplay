@@ -3,7 +3,7 @@
 // 用法：npm run demo:build   构建
 //       npm run demo:dev     本地预览（http://localhost:9010）
 // 可选环境变量：
-//   DEMO_REPO_URL                 页面角标里的「源码」链接
+//   DEMO_REPO_URL                 仓库地址（页面目前没有用到，保留给以后的「源码」入口）
 //   DEMO_AMAP_JS_KEY / DEMO_AMAP_SECURITY_JS_CODE
 //                                 用高德底图代替内置画布地图。这两个值会公开在页面里，
 //                                 请单独申请一个 Key 并在高德后台绑定域名白名单，不要用本地开发的 Key。
