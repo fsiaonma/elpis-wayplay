@@ -125,7 +125,23 @@ async function connect(debugPort) {
         if (done) break;
         if (i === 239) throw new Error(`示例 ${query} 一分钟内没有回放完`);
       }
-      await sleep(7500);
+      await sleep(5000);
+      // 再等底图瓦片下完：已完成的瓦片数连续 4 秒不再增加就算好了（无界面模式下瓦片下得慢）
+      const tileCount = () =>
+        page.evaluate("performance.getEntriesByType('resource').filter((e) => e.name.includes('tile')).length");
+      let last = -1;
+      let stableSince = Date.now();
+      for (let i = 0; i < 90; i++) {
+        const count = await tileCount();
+        if (count !== last) {
+          last = count;
+          stableSince = Date.now();
+        } else if (Date.now() - stableSince >= 4000) {
+          break;
+        }
+        await sleep(500);
+      }
+      if (last === 0) console.warn(`  提示：${query} 没有加载到地图瓦片，截图里会是没有底图的样子`);
     };
     const clickText = (text) =>
       page.evaluate(
@@ -134,7 +150,7 @@ async function connect(debugPort) {
           `.sort((a, b) => a.textContent.length - b.textContent.length)[0]; if (!el) return false; el.click(); return true; })()`,
       );
     const shoot = async (name) => {
-      const { data } = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 82 });
+      const { data } = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: 70 });
       const file = path.join(outDir, `${name}.jpg`);
       fs.writeFileSync(file, Buffer.from(data, 'base64'));
       console.log(`✓ ${path.relative(root, file)}（${Math.round(fs.statSync(file).size / 1024)} KB）`);

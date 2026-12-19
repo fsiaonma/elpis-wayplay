@@ -17,8 +17,8 @@
     root.lang = value === 'zh' ? 'zh-CN' : 'en';
     document.title =
       value === 'zh'
-        ? '途演 Wayplay · 一句话，排好整段行程'
-        : 'Wayplay · One sentence in. A whole trip out.';
+        ? '途演 - 行程规划'
+        : 'Wayplay - Trip Planner';
     if (persist) {
       try {
         localStorage.setItem(KEY, value);

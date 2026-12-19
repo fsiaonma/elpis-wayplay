@@ -1,8 +1,45 @@
 import { CATEGORY_META, getDayColor } from './constants';
 
+// 没有高德 JS Key 时的底图来源：OpenStreetMap 的公开瓦片，不需要 Key。
+// 瓦片是浅色的，用 CSS 滤镜压成和界面一致的深色。
+const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const TILE_FILTER = 'invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.95) saturate(0.45)';
+const TILE_CACHE_LIMIT = 260;
+
+// 行程里的坐标来自高德（GCJ-02），OSM 瓦片是 WGS-84，两者在国内差几百米，画瓦片前要换算
+function wgsToGcj(lng, lat) {
+  if (lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271) return [lng, lat];
+  const a = 6378245.0;
+  const ee = 0.00669342162296594323;
+  const x = lng - 105.0;
+  const y = lat - 35.0;
+  const PI = Math.PI;
+  let dLat = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+  dLat += ((20.0 * Math.sin(6.0 * x * PI) + 20.0 * Math.sin(2.0 * x * PI)) * 2.0) / 3.0;
+  dLat += ((20.0 * Math.sin(y * PI) + 40.0 * Math.sin((y / 3.0) * PI)) * 2.0) / 3.0;
+  dLat += ((160.0 * Math.sin((y / 12.0) * PI) + 320 * Math.sin((y * PI) / 30.0)) * 2.0) / 3.0;
+  let dLng = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+  dLng += ((20.0 * Math.sin(6.0 * x * PI) + 20.0 * Math.sin(2.0 * x * PI)) * 2.0) / 3.0;
+  dLng += ((20.0 * Math.sin(x * PI) + 40.0 * Math.sin((x / 3.0) * PI)) * 2.0) / 3.0;
+  dLng += ((150.0 * Math.sin((x / 12.0) * PI) + 300.0 * Math.sin((x / 30.0) * PI)) * 2.0) / 3.0;
+  const radLat = (lat / 180.0) * PI;
+  let magic = Math.sin(radLat);
+  magic = 1 - ee * magic * magic;
+  const sqrtMagic = Math.sqrt(magic);
+  dLat = (dLat * 180.0) / (((a * (1 - ee)) / (magic * sqrtMagic)) * PI);
+  dLng = (dLng * 180.0) / ((a / sqrtMagic) * Math.cos(radLat) * PI);
+  return [lng + dLng, lat + dLat];
+}
+
+function gcjToWgs(lng, lat) {
+  const [gLng, gLat] = wgsToGcj(lng, lat);
+  return [lng * 2 - gLng, lat * 2 - gLat];
+}
+
 /**
- * 离线/降级版全屏 Canvas 2D 战术沙盘底图
- * 支持真实经纬度投影、缩放/拖拽、重庆两江轮廓、发光折线、脉冲波纹、移动小人
+ * 全屏 Canvas 2D 地图（没有高德 JS Key 时使用）
+ * 底下一层是真实地图瓦片，上面一层画路线、标记和动画；瓦片加载不出来时退回网格 + 江河轮廓。
+ * 支持真实经纬度投影、缩放/拖拽、发光折线、脉冲波纹、移动小人
  */
 export class CanvasMapAdapter {
   constructor(options = {}) {
@@ -42,6 +79,14 @@ export class CanvasMapAdapter {
     this.gestureStartZoom = null;
     this.rafId = null;
     this.destroyed = false;
+
+    // 底图瓦片
+    this.tileCanvas = null;
+    this.tileCtx = null;
+    this.tiles = new Map(); // key "z/x/y" -> { img, loaded, failed, usedAt }
+    this.tilesLoaded = 0;
+    this.tilesFailed = 0;
+    this.attributionEl = null;
   }
 
   mount(container) {
@@ -53,8 +98,45 @@ export class CanvasMapAdapter {
     this.canvas.style.cursor = 'grab';
     this.canvas.style.touchAction = 'none';
     container.innerHTML = '';
+    if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
+
+    this.tileCanvas = document.createElement('canvas');
+    Object.assign(this.tileCanvas.style, {
+      position: 'absolute',
+      inset: '0',
+      width: '100%',
+      height: '100%',
+      display: 'block',
+      pointerEvents: 'none',
+      filter: TILE_FILTER,
+    });
+    this.tileCtx = this.tileCanvas.getContext('2d');
+    container.appendChild(this.tileCanvas);
+
+    Object.assign(this.canvas.style, { position: 'absolute', inset: '0' });
     container.appendChild(this.canvas);
     this.ctx = this.canvas.getContext('2d');
+
+    // OpenStreetMap 要求标注数据来源；有瓦片显示出来时才露出
+    this.attributionEl = document.createElement('a');
+    this.attributionEl.href = 'https://www.openstreetmap.org/copyright';
+    this.attributionEl.target = '_blank';
+    this.attributionEl.rel = 'noopener noreferrer';
+    this.attributionEl.textContent = '© OpenStreetMap';
+    Object.assign(this.attributionEl.style, {
+      position: 'absolute',
+      right: '14px',
+      bottom: '222px',
+      zIndex: '1',
+      padding: '2px 7px',
+      borderRadius: '6px',
+      font: '10px/1.5 -apple-system, BlinkMacSystemFont, sans-serif',
+      color: 'rgba(203, 213, 225, 0.75)',
+      background: 'rgba(9, 14, 26, 0.6)',
+      textDecoration: 'none',
+      display: 'none',
+    });
+    container.appendChild(this.attributionEl);
 
     this._handleResize = () => this.resize();
     this._handleWheel = (e) => this.onWheel(e);
@@ -114,6 +196,10 @@ export class CanvasMapAdapter {
     this.height = Math.max(300, rect.height);
     this.canvas.width = Math.round(this.width * this.dpr);
     this.canvas.height = Math.round(this.height * this.dpr);
+    if (this.tileCanvas) {
+      this.tileCanvas.width = this.canvas.width;
+      this.tileCanvas.height = this.canvas.height;
+    }
   }
 
   // Scale in pixels per degree longitude at current zoom
@@ -415,10 +501,164 @@ export class CanvasMapAdapter {
     const ctx = this.ctx;
     if (!ctx) return;
 
+    const hasTiles = this.drawTiles();
+    if (this.attributionEl) this.attributionEl.style.display = hasTiles ? 'block' : 'none';
+
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
 
-    // 1. Deep dark tactical background
+    if (hasTiles) {
+      // 有真实底图：上层只压一层暗角，让路线和标记更突出
+      ctx.clearRect(0, 0, this.width, this.height);
+      const shade = ctx.createRadialGradient(
+        this.width * 0.5,
+        this.height * 0.45,
+        Math.min(this.width, this.height) * 0.25,
+        this.width * 0.5,
+        this.height * 0.5,
+        Math.max(this.width, this.height) * 0.75,
+      );
+      shade.addColorStop(0, this.rainMode ? 'rgba(5, 10, 22, 0.3)' : 'rgba(5, 8, 17, 0.08)');
+      shade.addColorStop(1, this.rainMode ? 'rgba(5, 8, 17, 0.7)' : 'rgba(5, 8, 17, 0.55)');
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, 0, this.width, this.height);
+    } else {
+      this.drawFallbackBase(ctx);
+    }
+
+    // 4. Routes (glowing polylines)
+    this.drawRoutes(ctx, now);
+
+    // 5. Pulses (sonar rings)
+    this.drawPulses(ctx, now);
+
+    // 6. Markers
+    this.drawMarkers(ctx, now);
+
+    // 7. Traveler avatar (30s playback)
+    if (this.traveler) {
+      this.drawTraveler(ctx, now);
+    }
+
+    ctx.restore();
+  }
+
+  // 瓦片的经纬度（WGS-84）→ 屏幕坐标
+  tileCorner(x, y, n) {
+    const lng = (x / n) * 360 - 180;
+    const lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n))) * 180) / Math.PI;
+    const [gLng, gLat] = wgsToGcj(lng, lat);
+    return this.project(gLng, gLat);
+  }
+
+  getTile(z, x, y, load) {
+    const key = `${z}/${x}/${y}`;
+    let tile = this.tiles.get(key);
+    if (!tile && load) {
+      const img = new Image();
+      tile = { img, loaded: false, failed: false, usedAt: 0 };
+      img.decoding = 'async';
+      img.onload = () => {
+        tile.loaded = true;
+        this.tilesLoaded += 1;
+      };
+      img.onerror = () => {
+        tile.failed = true;
+        this.tilesFailed += 1;
+      };
+      img.src = TILE_URL.replace('{z}', z).replace('{x}', x).replace('{y}', y);
+      this.tiles.set(key, tile);
+    }
+    return tile;
+  }
+
+  // 画底图瓦片；返回是否有真实底图可用（一张都没加载出来时返回 false，由调用方画降级底图）
+  drawTiles() {
+    const ctx = this.tileCtx;
+    if (!ctx) return false;
+    // 连续失败且一张都没成功：认为瓦片服务不可达，不再请求
+    const unreachable = this.tilesLoaded === 0 && this.tilesFailed >= 6;
+
+    // 瓦片层级和要下载的范围都按镜头的「目标位置」算：镜头飞行、缩放的过程中目标不变，
+    // 不会沿途反复请求又取消；画的时候把已有瓦片按当前镜头缩放即可。
+    const tScale = 180 * Math.pow(2, this.targetZoom - 6.5);
+    const tCos = Math.cos((this.targetCenter[1] * Math.PI) / 180);
+    // 让一张瓦片在屏幕上大约 256 × 0.8 像素宽，高分屏上更清晰
+    const z = Math.max(3, Math.min(18, Math.round(Math.log2((tScale * tCos * 360) / 256) + 0.3)));
+    const n = 2 ** z;
+    const tx = (lng) => Math.floor(((lng + 180) / 360) * n);
+    const ty = (lat) => {
+      const rad = (lat * Math.PI) / 180;
+      return Math.floor(((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * n);
+    };
+    const tileRange = (gcjWest, gcjNorth, gcjEast, gcjSouth) => {
+      const [west, north] = gcjToWgs(gcjWest, gcjNorth);
+      const [east, south] = gcjToWgs(gcjEast, gcjSouth);
+      return { x0: tx(west), x1: tx(east), y0: ty(north), y1: ty(south) };
+    };
+
+    const halfLng = this.width / 2 / (tScale * tCos);
+    const halfLat = this.height / 2 / tScale;
+    const want = tileRange(
+      this.targetCenter[0] - halfLng,
+      this.targetCenter[1] + halfLat,
+      this.targetCenter[0] + halfLng,
+      this.targetCenter[1] - halfLat,
+    );
+    const wanted = (x, y) => x >= want.x0 && x <= want.x1 && y >= want.y0 && y <= want.y1;
+
+    const [gw, gn] = this.unproject(0, 0);
+    const [ge, gs] = this.unproject(this.width, this.height);
+    const view = tileRange(gw, gn, ge, gs);
+
+    ctx.save();
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.fillStyle = '#e8e4dc'; // 瓦片没到时的底色，经滤镜后是深色
+    ctx.fillRect(0, 0, this.width, this.height);
+    ctx.imageSmoothingQuality = 'high';
+
+    const now = performance.now();
+    // 镜头离目标还很远时（当前视野比目标视野大很多或在另一个城市），格子太多就不画了
+    const drawable = (view.x1 - view.x0 + 1) * (view.y1 - view.y0 + 1) <= 400;
+    for (let y = view.y0; drawable && y <= view.y1; y++) {
+      if (y < 0 || y >= n) continue;
+      for (let x = view.x0; x <= view.x1; x++) {
+        const wx = ((x % n) + n) % n;
+        const [px0, py0] = this.tileCorner(x, y, n);
+        const [px1, py1] = this.tileCorner(x + 1, y + 1, n);
+        const w = px1 - px0 + 0.6;
+        const h = py1 - py0 + 0.6;
+
+        const tile = this.getTile(z, wx, y, !unreachable && wanted(x, y));
+        if (tile?.loaded) {
+          tile.usedAt = now;
+          ctx.drawImage(tile.img, px0, py0, w, h);
+          continue;
+        }
+        // 这一级还没加载完：先用已有的上级瓦片放大顶上，避免缩放时闪白
+        for (let up = 1; up <= 4 && z - up >= 3; up++) {
+          const parent = this.getTile(z - up, wx >> up, y >> up, false);
+          if (!parent?.loaded) continue;
+          parent.usedAt = now;
+          const size = 256 / 2 ** up;
+          const sx = (wx - ((wx >> up) << up)) * size;
+          const sy = (y - ((y >> up) << up)) * size;
+          ctx.drawImage(parent.img, sx, sy, size, size, px0, py0, w, h);
+          break;
+        }
+      }
+    }
+    ctx.restore();
+
+    if (this.tiles.size > TILE_CACHE_LIMIT) {
+      const old = [...this.tiles.entries()].sort((a, b) => a[1].usedAt - b[1].usedAt);
+      for (const [key] of old.slice(0, this.tiles.size - TILE_CACHE_LIMIT + 40)) this.tiles.delete(key);
+    }
+    return this.tilesLoaded > 0;
+  }
+
+  // 没有瓦片时的底图：深色背景 + 经纬网格 + 江河轮廓
+  drawFallbackBase(ctx) {
     const bgGrad = ctx.createRadialGradient(
       this.width * 0.5,
       this.height * 0.42,
@@ -437,22 +677,6 @@ export class CanvasMapAdapter {
 
     // 3. Rivers & District labels (Chongqing silhouette)
     this.drawRivers(ctx);
-
-    // 4. Routes (glowing polylines)
-    this.drawRoutes(ctx, now);
-
-    // 5. Pulses (sonar rings)
-    this.drawPulses(ctx, now);
-
-    // 6. Markers
-    this.drawMarkers(ctx, now);
-
-    // 7. Traveler avatar (30s playback)
-    if (this.traveler) {
-      this.drawTraveler(ctx, now);
-    }
-
-    ctx.restore();
   }
 
   drawGrid(ctx) {

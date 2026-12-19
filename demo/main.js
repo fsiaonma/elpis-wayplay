@@ -11,6 +11,6 @@ boot(sandbox);
 const badge = document.createElement('div');
 badge.className = 'wp-demo-badge';
 badge.innerHTML =
-  '<a href="../">← 官网</a><strong>在线体验</strong><span>内置示例，未接入真实 AI 与地图</span>' +
+  '<a href="../">← 官网</a><strong>在线体验</strong><span>内置示例，未接入真实 AI</span>' +
   (__DEMO_REPO_URL__ ? `<a href="${__DEMO_REPO_URL__}" target="_blank" rel="noopener">源码</a>` : '');
 document.body.appendChild(badge);
