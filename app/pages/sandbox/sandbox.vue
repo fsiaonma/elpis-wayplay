@@ -161,6 +161,12 @@ onMounted(async () => {
       }, 1000);
     },
   );
+
+  // 配置里带了默认示例时（演示版会带），进来就直接规划，不让页面空着
+  if (store.config.autoPrompt && !store.plan) {
+    store.prompt = store.config.autoPrompt;
+    handleGenerate();
+  }
 });
 
 onBeforeUnmount(() => {

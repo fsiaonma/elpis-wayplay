@@ -91,6 +91,8 @@ export interface TripStop {
   replacedFromName?: string;
   /** 最早开始时间（正餐用：午餐不早于 11:30，晚餐不早于 17:30） */
   earliestMin?: number;
+  /** 用户点名要去的地点：下雨重排、收紧预算时不会被替换或移除 */
+  pinned?: boolean;
 }
 
 export interface DayMetrics {

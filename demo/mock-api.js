@@ -20,6 +20,7 @@ const json = (data, status = 200) =>
 const ok = (data) => json({ success: true, data });
 const fail = (message, code) => json({ success: false, message, code });
 
+const DEFAULT_EXAMPLE = 'cq-family-3d';
 const CITIES = Array.from(new Set(scenarioList.map((s) => s.city)));
 
 /** 按输入的句子挑一个最接近的内置示例；没有对应城市时返回 null */
@@ -174,7 +175,11 @@ function handleConfig() {
   // 默认用内置的离线画布地图（不需要任何 Key）。
   // 构建时提供 DEMO_AMAP_JS_KEY 才会用高德底图——那个 Key 会公开在页面里，务必在高德后台绑定域名白名单。
   const amapJsKey = __DEMO_AMAP_JS_KEY__;
+  // 进入页面自动跑一个示例：默认重庆三天；?example=<示例 id> 可指定，?example=none 则不自动跑
+  const wanted = new URLSearchParams(window.location.search).get('example');
+  const auto = wanted === 'none' ? null : scenarioList.find((s) => s.id === wanted) || scenarioList.find((s) => s.id === DEFAULT_EXAMPLE);
   return ok({
+    autoPrompt: auto ? auto.prompt : '',
     mapMode: amapJsKey ? 'amap' : 'fallback',
     amapJsKey,
     amapSecurityJsCode: __DEMO_AMAP_SECURITY_JS_CODE__,

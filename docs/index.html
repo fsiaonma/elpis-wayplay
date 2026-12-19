@@ -1,14 +1,262 @@
 <!DOCTYPE html>
-<html class="dark" lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="途演 Wayplay 演示版：一句话生成旅行行程，可拖拽调整、模拟下雨重排。数据为内置示例。" />
-    <title>途演 Wayplay · 演示版</title>
-    <script type="module" crossorigin src="./assets/index-PHLdxYkP.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Lo3--gqa.css">
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
+<html lang="zh-CN" data-lang="zh">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="color-scheme" content="dark">
+	<title>途演 Wayplay · 一句话，排好整段行程</title>
+	<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2338bdf8'/%3E%3Cpath d='M10.5 20.5c3-7 7-2 11-9' fill='none' stroke='%2304121f' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='9.5' cy='22' r='2.6' fill='%2304121f'/%3E%3Ccircle cx='22.5' cy='10' r='2.6' fill='%2304121f'/%3E%3C/svg%3E">
+	<meta name="description" content="途演 Wayplay：说一句出行需求，得到一份按天排好的行程。地点来自真实地图数据，可以拖拽调整、模拟下雨重排、按预算收紧。基于 Elpis。">
+	<link rel="stylesheet" href="site/site.css">
+</head>
+<body>
+	<header class="bar">
+		<a class="brand" href="./"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#38bdf8"/><path d="M10.5 20.5c3-7 7-2 11-9" fill="none" stroke="#04121f" stroke-width="2.5" stroke-linecap="round"/><circle cx="9.5" cy="22" r="2.6" fill="#04121f"/><circle cx="22.5" cy="10" r="2.6" fill="#04121f"/></svg><span data-l="zh">途演 Wayplay</span><span data-l="en">Wayplay</span></a>
+		<span class="sp"></span>
+		<nav class="nav">
+			<a class="on" href="./"><span data-l="en">Home</span><span data-l="zh">首页</span></a>
+			<a href="#features"><span data-l="en">Features</span><span data-l="zh">核心能力</span></a>
+			<a href="#start"><span data-l="en">Guide</span><span data-l="zh">使用指南</span></a>
+			<a class="keep" href="demo/"><span data-l="en">Live Demo</span><span data-l="zh">线上体验</span></a>
+			<a class="keep" href="https://github.com/fsiaonma/elpis-wayplay" rel="noopener noreferrer">GitHub</a>
+			<a href="https://github.com/fsiaonma/elpis" rel="noopener noreferrer">Elpis</a>
+		</nav>
+		<div class="seg" role="group" aria-label="Language / 语言"><button type="button" data-set="en">EN</button><button type="button" data-set="zh">中文</button></div>
+	</header>
+
+	<main class="wrap">
+		<section class="hero">
+			<div class="hero-text">
+				<p class="eyebrow"><i></i><span data-l="en">Open source · Built on Elpis</span><span data-l="zh">开源 · 基于 Elpis</span></p>
+				<h1>
+					<span data-l="en">One sentence in.<br>A <em>whole trip</em> out.</span>
+					<span data-l="zh">一句话，排好<em>整段行程</em></span>
+				</h1>
+				<p class="lead">
+					<span data-l="en">Say where, how long, who is coming and how much you want to spend. Wayplay lays out each day on a map with real places, nearby meals and a hotel, then lets you drag things around, see what happens if it rains, and tighten the budget. The interface is in Chinese.</span>
+					<span data-l="zh">说清楚去哪、几天、和谁、预算多少，途演就在地图上按天排好行程：真实存在的地点、顺路的餐厅、住的地方。排完还能拖拽调整、看看下雨怎么办、按预算收紧。</span>
+				</p>
+				<div class="actions">
+					<a class="btn btn-main" href="demo/"><span data-l="en">Try live demo</span><span data-l="zh">线上体验</span> <b>→</b></a>
+					<a class="btn" href="#start"><span data-l="en">Get started</span><span data-l="zh">快速开始</span></a>
+					<a class="btn" href="https://github.com/fsiaonma/elpis-wayplay" rel="noopener noreferrer">GitHub</a>
+				</div>
+				<div class="install">
+					<code><em>$</em> git clone https://github.com/fsiaonma/elpis-wayplay.git &amp;&amp; cd elpis-wayplay &amp;&amp; npm install &amp;&amp; npm run dev</code>
+					<button type="button" data-copy="git clone https://github.com/fsiaonma/elpis-wayplay.git && cd elpis-wayplay && npm install && npm run dev"><span data-l="en">Copy</span><span data-l="zh">复制</span></button>
+				</div>
+			</div>
+
+			<figure class="shot">
+				<a href="demo/" aria-label="打开途演 Wayplay 线上体验">
+					<div class="shot-bar"><i></i><i></i><i></i><span>fsiaonma.github.io/elpis-wayplay/demo/</span></div>
+					<img src="screenshots/plan.jpg" width="2880" height="1800" alt="途演界面：顶部是输入的一句话和「我的理解」，中间地图上是三天的路线，底部是按天排列的时间轴卡片" decoding="async">
+				</a>
+			</figure>
+		</section>
+
+		<section class="section">
+			<div class="head">
+				<p class="kicker"><span data-l="en">Why</span><span data-l="zh">为什么</span></p>
+				<h2><span data-l="en">A plan that follows what you said, and shows that it did.</span><span data-l="zh">按你说的排，并且让你看见它是怎么理解的。</span></h2>
+				<p>
+					<span data-l="en">An itinerary that ignores "with a 10-month-old" or "no hiking" is worse than none. Wayplay shows what it understood, only uses places that exist, and tells you what it could not satisfy.</span>
+					<span data-l="zh">一份无视「带 10 个月宝宝」「不想爬山」的行程，还不如没有。途演把它理解到的内容摆出来，只用真实存在的地点，做不到的地方直接告诉你。</span>
+				</p>
+			</div>
+			<div class="promises">
+				<article class="promise">
+					<b>01</b>
+					<h3><span data-l="en">It plans what you asked for</span><span data-l="zh">按你的话来排</span></h3>
+					<p>
+						<span data-l="en">City, days, travelers, budget, whether you drive, must-see places, places to avoid, meals and lodging are all read from your sentence and shown as chips. <strong>No city in the sentence means a prompt to add one, not a default trip.</strong></span>
+						<span data-l="zh">城市、天数、同行的人、预算、有没有车、必去、不去、要不要安排吃饭和住宿，都从你的句子里读出来，并显示在「我的理解」里。<strong>没写城市就提示补充，不会替你默认一个目的地。</strong></span>
+					</p>
+				</article>
+				<article class="promise">
+					<b>02</b>
+					<h3><span data-l="en">Every place is real</span><span data-l="zh">地点都是真实的</span></h3>
+					<p>
+						<span data-l="en">Candidates come from the AMap place search first. The model may only choose from that list by number, so it cannot invent a venue. Distance, order and budget are then checked by plain rules.</span>
+						<span data-l="zh">先从高德地图查出候选地点，模型只能从候选里按序号挑，编不出不存在的地方。同一天的距离、游览顺序和预算，再用确定的规则复核一遍。</span>
+					</p>
+					<div class="badges">
+						<span class="badge" style="--c:#38bdf8"><i></i><span data-l="en">understand</span><span data-l="zh">理解</span></span>
+						<span class="badge" style="--c:#818cf8"><i></i><span data-l="en">search</span><span data-l="zh">找候选</span></span>
+						<span class="badge" style="--c:#fb923c"><i></i><span data-l="en">select</span><span data-l="zh">选点</span></span>
+						<span class="badge" style="--c:#4ade80"><i></i><span data-l="en">verify</span><span data-l="zh">复核</span></span>
+					</div>
+				</article>
+				<article class="promise">
+					<b>03</b>
+					<h3><span data-l="en">It says what it could not do</span><span data-l="zh">做不到的会明说</span></h3>
+					<p>
+						<span data-l="en">A place that was dropped for being too far, a ticket price that could not be found, a hotel rate that is only an estimate: each one is listed under the plan. Estimated prices are marked as such.</span>
+						<span data-l="zh">哪个点因为太远被去掉、哪张门票没查到价格、酒店房价只是估算，都列在方案下面。估算的价格会标「约」，查不到的标「门票未知」，不会悄悄填一个数字。</span>
+					</p>
+				</article>
+			</div>
+		</section>
+
+		<section class="section" id="features">
+			<div class="head">
+				<p class="kicker"><span data-l="en">Capabilities</span><span data-l="zh">核心能力</span></p>
+				<h2><span data-l="en">From one sentence to a trip you can edit</span><span data-l="zh">从一句话，到一份可以随手改的行程</span></h2>
+				<p>
+					<span data-l="en">Everything happens on a single screen: the sentence on top, the map in the middle, the day-by-day timeline at the bottom.</span>
+					<span data-l="zh">所有操作都在一屏里完成：上面是那句话，中间是地图，下面是按天排列的时间轴。</span>
+				</p>
+			</div>
+			<div class="chapters">
+				<article class="chapter" style="--c:#38bdf8"><small><i></i>01</small><h3><span data-l="en">Understands the request</span><span data-l="zh">需求理解</span></h3><p><span data-l="en">Reads city, duration, travelers, budget, transport, must-sees and exclusions from free text. Anything that does not fit a field is kept word for word and passed on to selection.</span><span data-l="zh">从一句自然语言里读出城市、时长、人群、预算、出行方式、必去和不去。装不进固定字段的要求保留原话，交给选点环节。</span></p></article>
+				<article class="chapter" style="--c:#818cf8"><small><i></i>02</small><h3><span data-l="en">Picks from real places</span><span data-l="zh">真实地点选点</span></h3><p><span data-l="en">Chooses stops that suit the group: stroller-friendly and indoor for infants, flat and short walks for seniors. Each stop carries one line on why it was chosen.</span><span data-l="zh">按这组人的情况挑地点：带婴儿要能推车、最好在室内，有老人要少走路少爬坡。每个点都附一句为什么选它。</span></p></article>
+				<article class="chapter" style="--c:#fb923c"><small><i></i>03</small><h3><span data-l="en">Meals and lodging</span><span data-l="zh">配餐与住宿</span></h3><p><span data-l="en">Lunch and dinner are found near that day's route at sensible hours. Multi-day trips get one hotel near the middle of all stops, priced by tier as an estimate.</span><span data-l="zh">午餐晚餐在当天动线附近找，排在合适的饭点。多日行程会在游玩点中心附近选一家酒店，房价按档次估算并标明。</span></p></article>
+				<article class="chapter" style="--c:#7dd3fc"><small><i></i>04</small><h3><span data-l="en">Drag-and-drop timeline</span><span data-l="zh">拖拽时间轴</span></h3><p><span data-l="en">Reorder stops, move one to another day, change how long you stay, or remove it. Times, travel legs, cost and step count are recalculated at once. A 30-second playback walks the trip on the map.</span><span data-l="zh">拖动卡片调整顺序、挪到另一天、增减停留时间或删除，时间、路段、花费和步数立刻重算。还可以用 30 秒在地图上把行程快进走一遍。</span></p></article>
+				<article class="chapter" style="--c:#a79bf0"><small><i></i>05</small><h3><span data-l="en">What if it rains</span><span data-l="zh">下雨重排</span></h3><p><span data-l="en">Pick a day and switch on rain: outdoor stops are swapped for nearby indoor ones and walking legs become rides. Switch it off to get the sunny plan back.</span><span data-l="zh">选一天打开「如果下雨」：户外的点换成附近的室内点，步行路段改为乘车。关掉就恢复晴天的安排。</span></p></article>
+				<article class="chapter" style="--c:#4ade80"><small><i></i>06</small><h3><span data-l="en">Budget control</span><span data-l="zh">预算控制</span></h3><p><span data-l="en">The budget is a ceiling by default. Over it, one click swaps in cheaper restaurants and free sights. Say "spend the whole budget" and it aims for paid experiences, better restaurants and a better hotel instead.</span><span data-l="zh">预算默认是上限，超支时一键换成更便宜的餐厅和免费景点。如果你说「把预算花够」，它会改为优先选收费项目、更好的餐厅和酒店。</span></p></article>
+			</div>
+		</section>
+
+		<section class="section">
+			<div class="head">
+				<p class="kicker"><span data-l="en">Pipeline</span><span data-l="zh">它怎么工作</span></p>
+				<h2><span data-l="en">Five steps from a sentence to a plan</span><span data-l="zh">五步，从一句话变成一份行程</span></h2>
+			</div>
+			<div class="steps">
+				<article class="step"><h3><span data-l="en">Understand</span><span data-l="zh">理解需求</span></h3><p><span data-l="en">The model turns the sentence into structured constraints. Only what you said is extracted.</span><span data-l="zh">模型把一句话拆成结构化的约束，只提取你说过的内容。</span></p></article>
+				<article class="step"><h3><span data-l="en">Find candidates</span><span data-l="zh">找候选</span></h3><p><span data-l="en">Up to 45 real places are fetched from AMap for that city and group.</span><span data-l="zh">按城市和人群从高德查出最多 45 个真实地点。</span></p></article>
+				<article class="step"><h3><span data-l="en">Select</span><span data-l="zh">选点</span></h3><p><span data-l="en">The model picks from the list by number and assigns days; stops are then ordered to avoid zigzags.</span><span data-l="zh">模型从候选里按序号挑选并分到每一天，再按就近原则排顺序。</span></p></article>
+				<article class="step"><h3><span data-l="en">Lodging &amp; meals</span><span data-l="zh">住宿与配餐</span></h3><p><span data-l="en">A hotel is fixed first so the meal budget is known, then restaurants are found along each day's route.</span><span data-l="zh">先定住宿，算出还剩多少餐费，再沿每天的动线找餐厅。</span></p></article>
+				<article class="step"><h3><span data-l="en">Verify</span><span data-l="zh">复核</span></h3><p><span data-l="en">Slope, spread, schedule and budget are checked by rules. Anything unmet is written under the plan.</span><span data-l="zh">坡度、距离、时间和预算用规则检查，没满足的写在方案下面。</span></p></article>
+			</div>
+		</section>
+
+		<section class="section" id="start">
+			<div class="head">
+				<p class="kicker"><span data-l="en">Get started</span><span data-l="zh">快速开始</span></p>
+				<h2><span data-l="en">Runs without keys. Better with them.</span><span data-l="zh">不配 Key 就能跑，配了才完整</span></h2>
+				<p>
+					<span data-l="en">Requires Node.js 22.12 or later. Without any key it plans Chongqing from a built-in place list; with a model key and AMap keys it plans any city in China.</span>
+					<span data-l="zh">需要 Node.js 22.12 或更高版本。什么 Key 都不配时，用内置的重庆地点库就能规划；配上模型和高德的 Key 后，可以规划国内任意城市。</span>
+				</p>
+			</div>
+			<div class="start">
+				<article class="panel">
+					<h3><span data-l="en">Run locally</span><span data-l="zh">本地启动</span></h3>
+					<div class="term"><pre>git clone https://github.com/fsiaonma/elpis-wayplay.git
+cd elpis-wayplay &amp;&amp; npm install
+
+npm run dev   <span data-l="en"><span># frontend + backend, one command</span></span><span data-l="zh"><span># 一条命令同时启动前后端</span></span>
+<span data-l="en"><span># open http://localhost:8030/view/sandbox</span></span><span data-l="zh"><span># 打开 http://localhost:8030/view/sandbox</span></span></pre></div>
+					<p>
+						<span data-l="en">Use <code>npm run dev</code>, not <code>npm start</code>: the latter starts only the backend and the page stays blank. To try the pipeline from the terminal, run <code>npm run try:plan -- "重庆 2 天，带爸妈，预算 2000"</code>.</span>
+						<span data-l="zh">请用 <code>npm run dev</code>，不要用 <code>npm start</code>：后者只启动后端，页面会是空白的。想在终端里直接看规划结果，可以运行 <code>npm run try:plan -- "重庆 2 天，带爸妈，预算 2000"</code>。</span>
+					</p>
+				</article>
+				<article class="panel">
+					<h3><span data-l="en">Connect a model and a map</span><span data-l="zh">接入模型和地图</span></h3>
+					<div class="term"><pre><span data-l="en"><span># model: Qianwen (DashScope), OpenAI-compatible</span></span><span data-l="zh"><span># 模型：通义千问（百炼），OpenAI 兼容接口</span></span>
+export LLM_API_KEY=<em>sk-...</em>
+<span data-l="en"><span># AMap Web Service key: place search</span></span><span data-l="zh"><span># 高德 Web 服务 Key：查地点</span></span>
+export AMAP_WEB_KEY=<em>...</em>
+<span data-l="en"><span># AMap JS key + security code: map tiles</span></span><span data-l="zh"><span># 高德 JS Key 和安全密钥：地图底图</span></span>
+export AMAP_JS_KEY=<em>...</em>
+export AMAP_SECURITY_JS_CODE=<em>...</em>
+npm run dev</pre></div>
+					<p>
+						<span data-l="en">You can also put these in <code>config/config.local.js</code>, which overrides <code>config/config.default.js</code> and is ignored by git. Each key is optional on its own.</span>
+						<span data-l="zh">也可以写进 <code>config/config.local.js</code>，它会覆盖 <code>config/config.default.js</code>，并且不进 git。这几个 Key 可以只配其中一部分。</span>
+					</p>
+				</article>
+			</div>
+			<dl class="facts">
+				<div>
+					<dt><span data-l="en">Without keys</span><span data-l="zh">不配 Key 时</span></dt>
+					<dd>
+						<span data-l="en">No model key: the sentence is read by keywords only (city, days, travelers, budget), and the plan says so. No AMap Web key: only Chongqing can be planned, from the built-in list. No AMap JS key: the map falls back to a built-in dark canvas.</span>
+						<span data-l="zh">没有模型 Key：只按关键词理解城市、天数、人数和预算，并在方案里说明。没有高德 Web 服务 Key：只能用内置地点库规划重庆。没有高德 JS Key：地图降级为内置的深色画布。</span>
+					</dd>
+				</div>
+				<div>
+					<dt><span data-l="en">What the live demo is</span><span data-l="zh">线上体验说明</span></dt>
+					<dd>
+						<span data-l="en">The <a href="demo/">live demo</a> is the same frontend as static files, with no backend. Generating a plan replays one of 5 examples recorded from the real model and AMap (Guangzhou, Chengdu, Chongqing, Hangzhou); it does not re-plan for text you change. Dragging, removing, rain and budget tightening are computed in your browser by the same engine the backend uses.</span>
+						<span data-l="zh"><a href="demo/">线上体验</a>是同一套前端的纯静态版本，没有后端。生成行程是回放 5 个用真实模型和高德录下来的示例（广州、成都、重庆、杭州），不会按你改动的文字重新规划。拖拽、删除、下雨重排和收紧预算则由浏览器里同一份计算引擎实时算出。</span>
+					</dd>
+				</div>
+				<div>
+					<dt><span data-l="en">Known limits</span><span data-l="zh">已知限制</span></dt>
+					<dd>
+						<span data-l="en">AMap rarely has ticket prices and never has hotel rates, so many costs are estimates. Distances are straight-line estimates, not routed. A real plan takes about 15–40 seconds. How well stops fit depends on the model. Indoor or outdoor is judged from a place's name and type, so rain swaps are sometimes off.</span>
+						<span data-l="zh">高德很少提供门票价格，也不提供酒店房价，所以不少花费是估算值。距离按直线估算，没有接入真实路线。真实规划一次大约 15–40 秒。选点合不合适取决于所用的模型。室内还是户外是按地点名称和类型判断的，下雨替换有时不够准。</span>
+					</dd>
+				</div>
+			</dl>
+		</section>
+
+		<section class="section">
+			<div class="head">
+				<p class="kicker"><span data-l="en">Live demo</span><span data-l="zh">线上体验</span></p>
+				<h2><span data-l="en">Try it in your browser</span><span data-l="zh">在浏览器里直接上手</span></h2>
+				<p>
+					<span data-l="en">No install, no account, no keys. The demo opens with a plan already on the map; pick other examples from the input box, then drag, delete and make it rain.</span>
+					<span data-l="zh">不用安装，不用账号，不用 Key。进去就有一份排好的行程，可以在输入框旁的「示例」里换别的，再拖一拖、删一删、下场雨。</span>
+				</p>
+			</div>
+			<div class="previews">
+				<a class="preview" href="demo/?example=cq-family-3d">
+					<div class="preview-media"><img src="screenshots/plan.jpg" width="2880" height="1800" alt="重庆三天全家出行的规划结果" loading="lazy" decoding="async"></div>
+					<div class="preview-body">
+						<small>01 · <span data-l="en">Plan</span><span data-l="zh">规划</span></small>
+						<h3><span data-l="en">Three days in Chongqing</span><span data-l="zh">重庆三天，全家出行</span></h3>
+						<p><span data-l="en">Two grandparents and a five-year-old on ¥4,000: gentle stops, meals on the way and two nights of lodging.</span><span data-l="zh">带 60 岁爸妈和 5 岁娃，预算 4000：少爬坡的地点、顺路的餐厅，加两晚住宿。</span></p>
+						<span class="foot"><span data-l="en">Open this example →</span><span data-l="zh">打开这个示例 →</span></span>
+					</div>
+				</a>
+				<a class="preview" href="demo/?example=hz-couple-drive">
+					<div class="preview-media"><img src="screenshots/rain.jpg" width="2880" height="1800" alt="杭州一天行程切换为下雨后的重排结果" loading="lazy" decoding="async"></div>
+					<div class="preview-body">
+						<small>02 · <span data-l="en">Rain</span><span data-l="zh">下雨</span></small>
+						<h3><span data-l="en">Hangzhou, and then it rains</span><span data-l="zh">杭州一天，遇上下雨</span></h3>
+						<p><span data-l="en">Open "More" and switch on rain: the lakeside stops give way to a teahouse and the West Lake museum nearby.</span><span data-l="zh">打开「更多」点「如果下雨」：湖边的户外点换成了附近的茶楼和西湖博物馆。</span></p>
+						<span class="foot"><span data-l="en">Open this example →</span><span data-l="zh">打开这个示例 →</span></span>
+					</div>
+				</a>
+				<a class="preview" href="demo/?example=gz-spend-3d">
+					<div class="preview-media"><img src="screenshots/spend.jpg" width="2880" height="1800" alt="广州三天把一万预算花够的规划结果" loading="lazy" decoding="async"></div>
+					<div class="preview-body">
+						<small>03 · <span data-l="en">Budget</span><span data-l="zh">预算</span></small>
+						<h3><span data-l="en">Spend the whole ¥10,000</span><span data-l="zh">广州三天，把一万花够</span></h3>
+						<p><span data-l="en">With a 10-month-old and "spend the budget": paid attractions, better restaurants and a higher-tier hotel.</span><span data-l="zh">带 10 个月宝宝，并且说了「把预算花够」：收费项目、更好的餐厅和更高档的酒店。</span></p>
+						<span class="foot"><span data-l="en">Open this example →</span><span data-l="zh">打开这个示例 →</span></span>
+					</div>
+				</a>
+			</div>
+			<p class="more"><a class="btn btn-main" href="demo/"><span data-l="en">Launch live demo</span><span data-l="zh">进入线上体验</span> <b>→</b></a></p>
+		</section>
+
+		<section class="section">
+			<div class="band">
+				<div>
+					<h2><span data-l="en">Runs on Elpis</span><span data-l="zh">跑在 Elpis 上</span></h2>
+					<p>
+						<span data-l="en">Module loading, configuration, the server and the frontend build come from the framework. Wayplay is an application repository; Elpis is the NestJS + Vue framework underneath.</span>
+						<span data-l="zh">模块加载、配置、服务启动和前端构建都来自框架本身。途演是一个业务仓库；Elpis 是它底层的 NestJS + Vue 框架。</span>
+					</p>
+				</div>
+				<a class="btn btn-main" href="https://fsiaonma.github.io/elpis/" rel="noopener noreferrer"><span data-l="en">About Elpis</span><span data-l="zh">了解 Elpis</span> <b>→</b></a>
+			</div>
+		</section>
+
+		<footer>
+			<p>
+				<a href="https://github.com/fsiaonma/elpis-wayplay" rel="noopener noreferrer"><span data-l="en">Wayplay</span><span data-l="zh">途演 Wayplay</span></a> ·
+				<a href="demo/"><span data-l="en">Live Demo</span><span data-l="zh">线上体验</span></a> ·
+				<a href="#start"><span data-l="en">Guide</span><span data-l="zh">使用指南</span></a> ·
+				<a href="https://github.com/fsiaonma/elpis" rel="noopener noreferrer">Elpis</a>
+			</p>
+		</footer>
+	</main>
+	<script src="site/site.js" defer></script>
+</body>
 </html>

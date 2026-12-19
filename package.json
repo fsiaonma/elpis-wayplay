@@ -13,11 +13,12 @@
     "try:plan": "npm run build:modules && NODE_PATH=./node_modules/@fsiaonma/elpis/node_modules node scripts/try-plan.js",
     "demo:record": "npm run build:modules && NODE_PATH=./node_modules/@fsiaonma/elpis/node_modules node scripts/record-demo.js",
     "demo:build": "node scripts/build-demo.js",
+    "demo:shots": "node scripts/shoot-demo.js",
     "demo:dev": "node scripts/build-demo.js dev",
     "test:engine": "npm run build:modules && NODE_PATH=./node_modules/@fsiaonma/elpis/node_modules node scripts/test-engine.js"
   },
   "dependencies": {
-    "@fsiaonma/elpis": "file:../elpis"
+    "@fsiaonma/elpis": "^2.1.5"
   },
   "devDependencies": {
     "@types/express": "^5",

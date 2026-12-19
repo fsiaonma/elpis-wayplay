@@ -1,4 +1,5 @@
-// 构建纯静态的演示版到 docs/（GitHub Pages 直接从这个目录发布）。
+// 构建纯静态的在线体验到 docs/demo/。
+// GitHub Pages 发布整个 docs/：docs/index.html 是官网，docs/demo/ 是在线体验。
 // 用法：npm run demo:build   构建
 //       npm run demo:dev     本地预览（http://localhost:9010）
 // 可选环境变量：
@@ -20,7 +21,8 @@ const depsFallback = require(path.join(elpisRoot, 'app/vite/plugins/elpis-deps-f
 const { baseConfig } = require(path.join(elpisRoot, 'app/vite/config/vite.base.js'));
 
 const demoDir = path.join(root, 'demo');
-const outDir = path.join(root, 'docs');
+const docsDir = path.join(root, 'docs');
+const outDir = path.join(docsDir, 'demo');
 
 const scenarios = require(path.join(demoDir, 'scenario-list.json'));
 const missing = scenarios.filter((s) => !fs.existsSync(path.join(demoDir, 'scenarios', `${s.id}.json`)));
@@ -47,7 +49,7 @@ function repoUrl() {
 const config = {
   configFile: false,
   root: demoDir,
-  base: './', // 相对路径，放在 https://<用户名>.github.io/<仓库名>/ 下也能用
+  base: './', // 相对路径，放在 https://<用户名>.github.io/<仓库名>/demo/ 下也能用
   plugins: [depsFallback(), vue()],
   resolve: {
     extensions: ['.js', '.ts', '.vue', '.less', '.css', '.json'],
@@ -82,8 +84,8 @@ const config = {
   }
   await vite.build(config);
   // 告诉 GitHub Pages 不要用 Jekyll 处理（否则下划线开头的文件会被忽略）
-  fs.writeFileSync(path.join(outDir, '.nojekyll'), '');
-  console.log(`\n演示版已生成到 ${path.relative(root, outDir)}/`);
+  fs.writeFileSync(path.join(docsDir, '.nojekyll'), '');
+  console.log(`\n在线体验已生成到 ${path.relative(root, outDir)}/`);
 })().catch((err) => {
   console.error(err);
   process.exit(1);

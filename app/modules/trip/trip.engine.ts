@@ -540,6 +540,12 @@ export class TripEngineService {
       if (stop.poi.indoor || stop.poi.category === 'hotel' || stop.poi.category === 'food' || stop.poi.category === 'rest') {
         continue;
       }
+      // 用户点名要去的地方，下雨也不替换，只提醒
+      if (stop.pinned) {
+        stop.status = 'warning';
+        stop.note = '这是你点名要去的地方，下雨也保留了，建议带伞';
+        continue;
+      }
 
       const anchor = i > 0 ? updatedDay.stops[i - 1].poi : stop.poi;
       const candidates = poiPool.filter((p) => {
@@ -688,7 +694,7 @@ export class TripEngineService {
       for (let di = 0; di < next.days.length; di++) {
         for (let si = 0; si < next.days[di].stops.length; si++) {
           const s = next.days[di].stops[si];
-          if ((s.poi.category === 'attraction' || s.poi.category === 'indoor_alt') && s.totalCost > 0) {
+          if ((s.poi.category === 'attraction' || s.poi.category === 'indoor_alt') && s.totalCost > 0 && !s.pinned) {
             if (!target || s.totalCost > target.stop.totalCost) {
               target = { dayIdx: di, stopIdx: si, stop: s };
             }

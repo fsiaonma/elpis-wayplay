@@ -7,10 +7,10 @@ import './demo.css';
 installMockApi();
 boot(sandbox);
 
-// 右下角常驻一个标记，说明这是模拟数据
+// 页面最上沿常驻一个标记，说明这是模拟数据，并能回到官网
 const badge = document.createElement('div');
 badge.className = 'wp-demo-badge';
 badge.innerHTML =
-  '<strong>演示版</strong><span>内置示例，未接入真实 AI 与地图</span>' +
+  '<a href="../">← 官网</a><strong>在线体验</strong><span>内置示例，未接入真实 AI 与地图</span>' +
   (__DEMO_REPO_URL__ ? `<a href="${__DEMO_REPO_URL__}" target="_blank" rel="noopener">源码</a>` : '');
 document.body.appendChild(badge);

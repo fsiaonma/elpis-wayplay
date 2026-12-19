@@ -172,6 +172,7 @@ export class TripOrchestratorService {
           addedBy: 'router',
           note: item.reason,
           earliestMin: item.evening ? EVENING_EARLIEST_MIN : undefined,
+          pinned: mustPois.some((p) => p.id === item.poi.id) ? true : undefined,
         };
         plan.days[di].stops.push(stop);
         plan.days[di] = this.engine.recalcDay(plan.days[di], constraints);

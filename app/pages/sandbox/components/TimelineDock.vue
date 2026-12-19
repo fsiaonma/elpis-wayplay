@@ -40,7 +40,9 @@
             {{ budgetTouched || hasBudget ? `¥${localBudget.toLocaleString('zh-CN')}` : '未设' }}
           </strong>
         </span>
+        <!-- 范围变了就重建滑块：否则浏览器会按旧上限截断当前值，滑块位置和数字对不上 -->
         <input
+          :key="`${sliderMax}-${sliderStep}`"
           type="range"
           :min="sliderStep * 2"
           :max="sliderMax"
