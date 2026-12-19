@@ -2,7 +2,7 @@
   <header class="wp-hud">
     <div class="wp-hud-left">
       <div class="wp-brand" @click="$emit('fit-all')" title="回到全览视角">
-        <span class="wp-brand-dot"></span>
+        <svg class="wp-brand-icon" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#38bdf8"/><g fill="none" stroke="#04121f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.9" cy="22.6" r="2.3"/><path d="M11.9 22.6h6.4a3.3 3.3 0 0 0 0-6.6h-4.6a3.1 3.1 0 0 1 0-6.2h3.6"/></g><path d="M19.2 6.4v6.8a.7.7 0 0 0 1.06.6l5.6-3.4a.7.7 0 0 0 0-1.2l-5.6-3.4a.7.7 0 0 0-1.06.6z" fill="#04121f"/></svg>
         <span class="wp-brand-cn">途演</span>
       </div>
 

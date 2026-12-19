@@ -53,6 +53,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
+import './brand';
 import { useTripStore } from './stores/trip.store';
 import { CanvasMapAdapter } from './engine/canvas-adapter';
 import { AmapMapAdapter } from './engine/amap-adapter';
