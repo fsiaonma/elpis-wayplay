@@ -1,0 +1,29 @@
+{
+  "name": "elpis-wayplay",
+  "version": "0.1.0",
+  "description": "途演（Wayplay）— 基于 Elpis 的活体旅行沙盘",
+  "private": true,
+  "scripts": {
+    "build:modules": "tsc -p tsconfig.json",
+    "build:modules:watch": "tsc -w -p tsconfig.json",
+    "dev": "npm run build:modules && concurrently -n vite,tsc,server \"npm run build:dev\" \"npm run build:modules:watch\" \"_ENV='local' PORT=${PORT:-8030} nodemon --watch dist/modules --delay 1 ./server.js\"",
+    "start": "npm run build:modules && _ENV='local' PORT=${PORT:-8030} node ./server.js",
+    "build:dev": "_ENV='local' node --max_old_space_size=4096 ./build.js",
+    "build:prod": "_ENV='production' node ./build.js",
+    "try:plan": "npm run build:modules && NODE_PATH=./node_modules/@fsiaonma/elpis/node_modules node scripts/try-plan.js",
+    "demo:record": "npm run build:modules && NODE_PATH=./node_modules/@fsiaonma/elpis/node_modules node scripts/record-demo.js",
+    "demo:build": "node scripts/build-demo.js",
+    "demo:dev": "node scripts/build-demo.js dev",
+    "test:engine": "npm run build:modules && NODE_PATH=./node_modules/@fsiaonma/elpis/node_modules node scripts/test-engine.js"
+  },
+  "dependencies": {
+    "@fsiaonma/elpis": "file:../elpis"
+  },
+  "devDependencies": {
+    "@types/express": "^5",
+    "@types/node": "^22",
+    "concurrently": "^9.2.1",
+    "nodemon": "^3.1.9",
+    "typescript": "^6"
+  }
+}

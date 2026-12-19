@@ -1,0 +1,9 @@
+node_modules/
+dist/
+app/public/dist/
+logs/
+.DS_Store
+config/config.local.js
+data/trips/*
+!data/trips/.gitkeep
+*.log

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "gz-baby-halfday",
+    "label": "广州半天带宝宝",
+    "shortLabel": "广州半天带宝宝",
+    "prompt": "广州 半天，带 10 个月宝宝，预算 300",
+    "city": "广州",
+    "days": 1,
+    "budget": 300,
+    "tags": []
+  },
+  {
+    "id": "cd-parents-2d",
+    "label": "成都两天带爸妈",
+    "shortLabel": "成都两天带爸妈",
+    "prompt": "成都 2 天，带 60 岁爸妈，不想爬山，一定要去大熊猫基地，想吃火锅，预算 3000",
+    "city": "成都",
+    "days": 2,
+    "budget": 3000,
+    "tags": []
+  },
+  {
+    "id": "cq-family-3d",
+    "label": "重庆三天全家",
+    "shortLabel": "重庆三天全家",
+    "prompt": "重庆 3 天，带 60 岁爸妈和 5 岁娃，预算 4000",
+    "city": "重庆",
+    "days": 3,
+    "budget": 4000,
+    "tags": []
+  },
+  {
+    "id": "hz-couple-drive",
+    "label": "杭州一天自驾",
+    "shortLabel": "杭州一天自驾",
+    "prompt": "杭州 1 天，两个人，自驾，想看西湖和喝茶",
+    "city": "杭州",
+    "days": 1,
+    "budget": 0,
+    "tags": []
+  }
+]
