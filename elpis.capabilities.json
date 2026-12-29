@@ -1,0 +1,17 @@
+[
+  {
+    "id": "trip.constraints",
+    "purpose": "提取家庭出行约束",
+    "contract": "{ target: \"trip-01\" } → { city, days, budget, seniors, kids }",
+    "implementation": "app/modules/trip/trip.engine.ts#TripEngineService.parseConstraints",
+    "entries": [
+      "app/modules/trip/trip.orchestrator.ts"
+    ],
+    "skills": [
+      "check-wayplay"
+    ],
+    "rules": "sdd/elpis-3/business.md",
+    "evidence": "sdd/elpis-3/business.md#decision",
+    "verify": "scripts/business/check.cjs"
+  }
+]

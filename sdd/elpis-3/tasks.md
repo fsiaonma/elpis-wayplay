@@ -7,3 +7,7 @@
 ## APP-07
 
 原锁 2.2.0 下 node scripts/verify-elpis.cjs 如期拒绝。更新清单和锁，npm ci --ignore-scripts、node scripts/verify-elpis.cjs、npm run build:modules、npm run build:prod、npm run test:engine 通过。2 张模板，约束解析、降雨重排、预算缩减和路线引擎通过。固定路线节省 495 元，未调用真实地图与模型。
+
+## APP-12
+
+原 CLI 均报 MANIFEST_NOT_FOUND。用应用内 elpis capability list、show、verify 逐项核对实现、规则、证据、验收引用。npm run verify:business 对合成输入实调业务函数并检查反例，通过。尚未验证运行时注册。
