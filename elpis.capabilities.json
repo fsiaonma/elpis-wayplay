@@ -1,0 +1,42 @@
+[
+  {
+    "id": "trip.constraints",
+    "purpose": "提取家庭出行约束",
+    "contract": "{ target: \"trip-01\" } → { city, days, budget, seniors, kids }",
+    "implementation": "app/modules/trip/trip.engine.ts#TripEngineService.parseConstraints",
+    "entries": [
+      "app/modules/trip/trip.orchestrator.ts"
+    ],
+    "skills": [
+      "check-wayplay"
+    ],
+    "rules": "sdd/elpis-3/business.md",
+    "evidence": "sdd/elpis-3/business.md#decision",
+    "verify": "scripts/business/check.cjs",
+    "analysis": {
+      "sources": [
+        "app/modules",
+        "app/contracts",
+        "app/skills",
+        "app/agents"
+      ],
+      "knowledge": [
+        {
+          "category": "business_rule",
+          "title": "提取家庭出行约束",
+          "quote": "重庆三日游应识别两位长辈、一名儿童和总预算 4000 元，不能把年龄当人数"
+        },
+        {
+          "category": "decision",
+          "title": "限定验收输入",
+          "quote": "只选择 trip-01"
+        },
+        {
+          "category": "business_scenario",
+          "title": "对照业务字段",
+          "quote": "assert.deepEqual(actual, expected)"
+        }
+      ]
+    }
+  }
+]

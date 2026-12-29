@@ -37,6 +37,23 @@ Wayplay lays out every day on a map with real places, meals on the way and a hot
 
 ---
 
+## Elpis 3.0.0 · Parse family travel constraints
+
+Itinerary orchestration → constraint parser → planning inputs
+
+Three days in Chongqing with two parents aged 60 and a child aged five. Budget 4,000 yuan. Read two seniors, one child and a total budget of 4,000 yuan for three days in Chongqing.
+
+[`trip.constraints`](https://fsiaonma.github.io/elpis-wayplay/site/business.html) · [Rules](sdd/elpis-3/business.md) · [Implementation](app/modules/trip/trip.engine.ts) · [Replay](scripts/business/replay.cjs)
+
+From the repository root with Node.js 22.12+ and `@fsiaonma/elpis@3.0.0`, run the following checks. The replay uses synthetic data and a fixed model. It covers denial and answer correction. Production access and model quality need separate verification.
+
+```sh
+npm ci --ignore-scripts
+npm run build:modules
+npm run verify:impact
+npm run verify:business
+```
+
 ## Why Wayplay?
 
 Most AI trip planners return a confident wall of text. You cannot tell which places exist, whether the days fit together, or what the plan quietly ignored. Wayplay is built around three rules:
