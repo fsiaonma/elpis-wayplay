@@ -37,6 +37,23 @@
 
 ---
 
+## Elpis 3.0.0 · 提取家庭出行约束
+
+行程编排 → 约束提取 → 规划参数
+
+重庆 3 天，带 60 岁爸妈和 5 岁娃，预算 4000 元。重庆三日游应识别两位长辈、一名儿童和总预算 4000 元，不能把年龄当人数。
+
+[`trip.constraints`](https://fsiaonma.github.io/elpis-wayplay/site/business.html) · [业务依据](sdd/elpis-3/business.md) · [业务实现](app/modules/trip/trip.engine.ts) · [运行回放](scripts/business/replay.cjs)
+
+在本仓库根目录使用 Node.js 22.12+ 和 `@fsiaonma/elpis@3.0.0`。合成数据与固定模型用于验证授权拒绝和回答修复。生产授权和模型质量需要另行验证。
+
+```sh
+npm ci --ignore-scripts
+npm run build:modules
+npm run verify:impact
+npm run verify:business
+```
+
 ## 为什么做途演
 
 多数 AI 行程规划给你的是一大段读起来很有把握的文字：哪些地方真的存在、每天能不能接上、它悄悄忽略了什么，都看不出来。途演围绕三条规则来做：

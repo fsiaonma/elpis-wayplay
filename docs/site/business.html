@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wayplay · 提取家庭出行约束 · Elpis 3.0.0</title>
+  <style>
+    *{box-sizing:border-box}
+    body{--accent:#72baff;margin:0;color:#eef4ff;background:radial-gradient(ellipse at 92% 0%,#1a2b43,transparent 46%),#09101b;font:16px/1.65 system-ui,sans-serif}
+    main{width:min(90%,1000px);margin:auto;padding:28px 0 60px;overflow-wrap:anywhere}
+    nav,footer{display:flex;gap:12px 26px;align-items:center;flex-wrap:wrap}
+    nav{justify-content:space-between;border-bottom:1px solid #ffffff26;padding-bottom:20px}
+    nav a:first-child{color:white;font-weight:700;font-size:18px}
+    a{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+    a:focus-visible{outline:3px solid white;outline-offset:4px}
+    h1{font-size:clamp(30px,5vw,64px);line-height:1.12;letter-spacing:-.04em;margin:12px 0}
+    h2{font-size:18px;margin:0;color:var(--accent)}
+    h1 small{font-size:.52em;display:block;color:#c4d5eb;letter-spacing:-.02em;line-height:1.4;margin-top:10px}
+    .key{font:15px ui-monospace,monospace;color:var(--accent);margin:54px 0 18px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:18px;margin:32px 0}
+    section,pre{padding:clamp(16px,3vw,26px);background:#101d2f;border-radius:14px;border:1px solid #ffffff21}
+    p{margin:14px 0 0}
+    [lang=en]:is(p,span){color:#b9cbe1}
+    pre{white-space:pre-wrap;font:14px/1.8 ui-monospace,monospace;color:#c4e0ff}
+    footer{border-top:1px solid #ffffff26;padding-top:28px;margin-top:34px}
+  </style>
+</head>
+<body><main>
+  <nav><a href="../index.html">← Wayplay</a><a href="../demo/?example=cq-classic-4d">打开示例 · Open example ↗</a></nav>
+  <div class="key">Elpis 3.0.0 &nbsp; / &nbsp; trip.constraints</div>
+  <h1>提取家庭出行约束<small lang="en">Parse family travel constraints</small></h1>
+  <p>行程编排 → 约束提取 → 规划参数<br><span lang="en">Itinerary orchestration → constraint parser → planning inputs</span></p>
+  <div class="grid">
+    <section><h2>01 &nbsp; 合成输入 · Input</h2><p>重庆 3 天，带 60 岁爸妈和 5 岁娃，预算 4000 元。</p><p lang="en">Three days in Chongqing with two parents aged 60 and a child aged five. Budget 4,000 yuan.</p></section>
+    <section><h2>02 &nbsp; 业务规则 · Rule</h2><p>重庆三日游应识别两位长辈、一名儿童和总预算 4000 元，不能把年龄当人数。</p><p lang="en">Read two seniors, one child and a total budget of 4,000 yuan for three days in Chongqing.</p></section>
+  </div>
+  <h2>03 &nbsp; 预期字段 · Expected fields</h2>
+  <pre>{
+  "city": "重庆",
+  "days": 3,
+  "budget": 4000,
+  "seniors": 2,
+  "kids": 1
+}</pre>
+  <h2>04 &nbsp; 本地复验 · Run locally</h2>
+  <p>在仓库根目录使用 Node.js 22.12+。固定模型回放拒绝、错误回答和修复。静态页面不连接业务后端。</p>
+  <p lang="en">Use Node.js 22.12+ at the repository root. A fixed model replays denial, an incorrect answer and a correction. This page runs no backend.</p>
+  <pre>npm ci --ignore-scripts
+npm run build:modules
+npm run verify:impact
+npm run verify:business</pre>
+  <footer>
+    <a href="https://github.com/fsiaonma/elpis-wayplay/blob/main/app/modules/trip/trip.engine.ts">TripEngineService.parseConstraints ↗</a>
+    <a href="https://github.com/fsiaonma/elpis-wayplay/blob/main/sdd/elpis-3/business.md">规则 · Rules</a>
+    <a href="https://github.com/fsiaonma/elpis-wayplay/blob/main/scripts/business/replay.cjs">回放 · Replay</a>
+    <a href="https://fsiaonma.github.io/elpis/harness-lab/">Elpis Harness</a>
+  </footer>
+</main></body></html>
